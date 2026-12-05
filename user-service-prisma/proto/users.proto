@@ -1,25 +1,17 @@
-syntax = "proto3"
+syntax = "proto3";
 
 package users;
 
 service UsersService {
-    rpc CreateUser (CreateUserRequest) {
-        returns (userResponse);
-    }
-
-    rpc GetUser(GetUserRequest) {
-        return (userResponse);
-    }
-
-    rpc ListUsers(Empty) {
-        returns (ListUsersResponse);
-    }
+  rpc CreateUser(CreateUserRequest) returns (UserResponse);
+  rpc GetUser(GetUserRequest) returns (UserResponse);
+  rpc ListUsers(Empty) returns (ListUsersResponse);
 }
 
-message Empty{}
+message Empty {}
 
-message CreateUserRequest{
-      string fullName = 1;
+message CreateUserRequest {
+  string fullName = 1;
   string email = 2;
   string password = 3;
   string phone = 4;
