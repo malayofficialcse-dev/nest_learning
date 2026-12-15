@@ -1,7 +1,7 @@
 
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-
+import { UserEventController } from './user-events.controller.js';
 import { Post, PostSchema } from './schemas/post.schema.js';
 
 import { PostsController } from './posts.controller.js'
@@ -21,6 +21,7 @@ import { PostsService } from './posts.service.js';
     controllers: [
         PostsController,
         PostsGrpcController,
+        UserEventController
     ],
 
     providers: [

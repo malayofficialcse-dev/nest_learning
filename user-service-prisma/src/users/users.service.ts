@@ -1,18 +1,22 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { CreateUserDto } from "./dto/create-user.dto.js";
+import { ClientProxy } from "@nestjs/microservices";
 
 @Injectable()
 export class UserService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(
+        private readonly prisma: PrismaService,
+        @Inject('EVENTS_CLIENT')
+        private readonly eventsClient:ClientProxy
+    ) {}
 
     async create(dto: CreateUserDto) {
         const hashedPassword = await bcrypt.hash(dto.password, 12);
-        let user;
         try {
-            user = await this.prisma.user.create({
+            const user = await this.prisma.user.create({
                 data: {
                     fullName: dto.fullName,
                     email: dto.email,
@@ -20,6 +24,16 @@ export class UserService {
                     password: hashedPassword,
                 },
             });
+
+            const {password,...safeUser} = user;
+
+            this.eventsClient.emit('user.created',{
+                id:safeUser.id,
+                email:safeUser.email,
+                fullName:safeUser.fullName,
+                occurredAt:new Date().toISOString(),
+            });
+            return safeUser;
         } catch (error) {
             if (
                 error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -30,8 +44,6 @@ export class UserService {
             throw error;
         }
 
-        const { password, ...result } = user;
-        return result;
     }
 
     async findAll() {
@@ -76,8 +88,13 @@ export class UserService {
     async remove(id: string) {
         await this.findOne(id);
 
-        await this.prisma.user.delete({
+        const user = await this.prisma.user.delete({
             where: { id },
+        });
+
+        this.eventsClient.emit('user.deleted', {
+            id: user.id,
+            occurredAt: new Date().toISOString(),
         });
 
         return {
