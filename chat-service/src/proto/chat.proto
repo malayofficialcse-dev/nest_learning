@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package chat;
+
+service ChatService {
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+}
+
+message GetMessagesRequest {
+  string roomId = 1;
+  int32 limit = 2;
+}
+
+message ChatMessage {
+  string id = 1;
+  string roomId = 2;
+  string senderId = 3;
+  string text = 4;
+  string createdAt = 5;
+}
+
+message GetMessagesResponse {
+  repeated ChatMessage messages = 1;
+}

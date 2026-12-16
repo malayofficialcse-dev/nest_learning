@@ -18,7 +18,16 @@ type PostType {
   published: Boolean!
 }
 
+type ChatMessageType {
+  id: ID!
+  roomId: String!
+  senderId: String!
+  text: String!
+  createdAt: String!
+}
+
 type Query {
   user(id: ID!): UserType!
   postsByAuthor(authorId: ID!): [PostType!]!
+  chatMessages(roomId: String!, limit: Int! = 50): [ChatMessageType!]!
 }

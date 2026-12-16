@@ -13,7 +13,7 @@ import { ClientsModule,Transport } from "@nestjs/microservices";
         name: 'EVENTS_CLIENT',
         transport: Transport.RMQ,
         options: {
-          urls: [process.env.RABBITMQ_URL!],
+          urls: [process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672'],
           queue: 'app_events',
           queueOptions: { durable: true },
         },

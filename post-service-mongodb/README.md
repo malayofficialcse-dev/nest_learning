@@ -31,6 +31,19 @@
 $ npm install
 ```
 
+## RabbitMQ (local development)
+
+Start the RabbitMQ broker from the repository root before starting the user or
+post service:
+
+```bash
+docker compose up -d rabbitmq
+```
+
+The services connect to `amqp://guest:guest@localhost:5672` by default. Set
+`RABBITMQ_URL` in the environment to use a different broker. The management UI
+is available at <http://localhost:15672> (`guest` / `guest`).
+
 ## Compile and run the project
 
 ```bash
