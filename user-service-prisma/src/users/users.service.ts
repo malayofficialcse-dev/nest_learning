@@ -19,7 +19,7 @@ export class UserService {
             const user = await this.prisma.user.create({
                 data: {
                     fullName: dto.fullName,
-                    email: dto.email,
+                    email: dto.email.trim().toLocaleLowerCase(),
                     phone: dto.phone,
                     password: hashedPassword,
                 },
@@ -99,6 +99,28 @@ export class UserService {
 
         return {
             message: 'User deleted successfully',
+        };
+    }
+
+    async validateCredentials(email:string,password:string) {
+        const user = await this.prisma.user.findUnique({
+            where:{email:email.trim ().toLocaleLowerCase()},
+        });
+
+        if(!user || !user.isActive) {
+            return {valid:false};
+        }
+
+        const passwordMatches = await bcrypt.compare(password,user.password);
+        if(passwordMatches) {
+            return {valid:false};
+        }
+
+        const {password:_password,...safeUser} = user;
+
+        return {
+            valid:true,
+            user:safeUser,
         };
     }
 }

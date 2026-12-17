@@ -39,4 +39,9 @@ export class UsersGrpcController {
 
     return { users };
   }
+
+  @GrpcMethod('UserService','VlidateCredentials')
+  async validateCredentials(data:{email:string;password:string}) {
+    return this.userService.validateCredentials(data.email,data.password);
+  }
 }
