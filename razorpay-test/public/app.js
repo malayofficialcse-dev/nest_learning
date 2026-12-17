@@ -1,6 +1,11 @@
 const button = document.querySelector("#pay-button");
 const result = document.querySelector("#result");
 
+if (window.location.protocol === "file:") {
+  button.disabled = true;
+  showResult("For checkout, start the server with `npm run dev` in razorpay-test, then open http://localhost:5000.", true);
+}
+
 function showResult(message, isError = false) {
   result.textContent = message;
   result.hidden = false;
@@ -8,6 +13,7 @@ function showResult(message, isError = false) {
 }
 
 button.addEventListener("click", async () => {
+  if (window.location.protocol === "file:") return;
   button.disabled = true;
   button.querySelector("span").textContent = "Creating secure order…";
   result.hidden = true;
