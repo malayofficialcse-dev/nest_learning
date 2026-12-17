@@ -9,6 +9,19 @@ A small learning demo showing the server side of Razorpay Checkout: create an or
 3. Run `npm install`, then `npm run dev` from this directory.
 4. Open `http://localhost:5000`.
 
+## Deploy on Render
+
+Render does not run MongoDB inside this web service. In the Render service's **Environment** settings, add these variables:
+
+- `MONGO_URI`: your hosted MongoDB connection string (for example, a MongoDB Atlas URI). Replace the username, password, and database name with your own values.
+- `RAZORPAY_KEY_ID`: your Razorpay test key ID.
+- `RAZORPAY_KEY_SECRET`: its matching test key secret.
+- `RAZORPAY_WEBHOOK_SECRET`: the secret configured for the Razorpay webhook.
+- `NODE_ENV`: `production`.
+- `FRONTEND_URL`: the public URL of this Render service, including `https://` (the included frontend is served by the same service).
+
+Allow the Render service to reach your MongoDB deployment in its database network access settings. Keep database and Razorpay secrets in Render's Environment settings, not in source code. The app exits with a direct configuration message if `MONGO_URI` is missing or still points to localhost.
+
 The demo charges a fixed ₹1,000 (100,000 paise). Its middleware creates and uses one demo user; replace it with real authentication before using this pattern in an application. The server does not trust an amount sent by the browser.
 
 ## Flow
