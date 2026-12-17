@@ -11,8 +11,8 @@ const orderSchema = new mongoose.Schema(
 
     items: [
       {
-        productId: mongoose.Schema.Types.ObjectId,
-        quantity: Number,
+        productId: { type: String, required: true },
+        quantity: { type: Number, required: true, min: 1 },
       },
     ],
 

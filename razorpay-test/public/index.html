@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>Razorpay Checkout Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar"><a class="brand" href="./" aria-label="Checkout Lab home"><span class="brand-mark">R</span> checkout lab</a><span class="test-pill"><i></i> TEST MODE</span></header>
+      <section class="intro"><p class="eyebrow">YOUR FIRST PAYMENT FLOW</p><h1>See a payment<br /><span>come to life.</span></h1><p class="lede">A small sandbox checkout, wired end to end. Place a test order and follow each step.</p></section>
+      <section class="checkout-card" aria-label="Demo product">
+        <div class="product-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="headphones">◖<span>◉</span>◗</div><span class="art-label">STUDIO SERIES · 01</span></div>
+        <div class="product-info"><div class="product-heading"><div><p class="eyebrow">THE DAILY ESSENTIAL</p><h2>Studio headphones</h2></div><span class="price">₹1,000</span></div><p class="description">Comfortable sound for focus, work, and everything in between.</p><div class="included"><span>✓</span> Secure checkout powered by Razorpay</div><button id="pay-button" class="pay-button"><span>Continue to payment</span><span aria-hidden="true">→</span></button><p class="secure"><span>♧</span> Your payment details stay with Razorpay</p>
+          <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+      <section class="steps" aria-label="Payment flow"><div class="step active"><span>01</span><div><b>Create order</b><small>Your server creates a Razorpay order</small></div></div><div class="step"><span>02</span><div><b>Pay securely</b><small>Checkout handles the payment details</small></div></div><div class="step"><span>03</span><div><b>Verify</b><small>Your server confirms the signature</small></div></div></section>
+      <footer><span>LEARNING SANDBOX</span><span>Use Razorpay test credentials only</span></footer>
+    </main>
+  </body>
+</html>

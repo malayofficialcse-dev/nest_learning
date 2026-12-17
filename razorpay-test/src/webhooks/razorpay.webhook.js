@@ -7,6 +7,9 @@ const WebhookEvent = require("../models/WebhookEvent");
 module.exports = async (req, res) => {
   try {
     const signature = req.headers["x-razorpay-signature"];
+    if (!process.env.RAZORPAY_WEBHOOK_SECRET || !Buffer.isBuffer(req.body)) {
+      return res.status(500).send("Webhook is not configured");
+    }
 
     const expectedSignature = crypto
       .createHmac(
@@ -91,6 +94,14 @@ module.exports = async (req, res) => {
       }
     }
 
+    if (payload.event === "order.paid") {
+      const entity = payload.payload.order.entity;
+      const order = await Order.findOne({ razorpayOrderId: entity.id });
+      if (order) {
+        await Order.updateOne({ _id: order._id }, { $set: { status: "PAID" } });
+      }
+    }
+
     if (payload.event === "payment.failed") {
       const entity = payload.payload.payment.entity;
 
@@ -105,6 +116,10 @@ module.exports = async (req, res) => {
             status: "FAILED",
           },
         }
+      );
+      await Order.updateOne(
+        { razorpayOrderId: entity.order_id, status: { $ne: "PAID" } },
+        { $set: { status: "FAILED" } }
       );
     }
 

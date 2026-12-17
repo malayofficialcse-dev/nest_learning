@@ -1,26 +1,25 @@
 const mongoose = require("mongoose");
 
-const webhookSchema = new mongoose.Schema(
-    {
-        eventId:{
-            type:String,
-            require:true,
-            unique:true,
-        },
-
-        event:string,
-        status: {
-      type: String,
-      enum: ["RECEIVED", "PROCESSED", "FAILED"],
-      default: "RECEIVED",
+const paymentSchema = new mongoose.Schema(
+  {
+    orderId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Order",
+      required: true,
+      index: true,
     },
-
-    payload: mongoose.Schema.Types.Mixed,
+    razorpayOrderId: { type: String, required: true, unique: true },
+    razorpayPaymentId: { type: String, sparse: true, unique: true },
+    amount: { type: Number, required: true },
+    currency: { type: String, required: true, default: "INR" },
+    status: {
+      type: String,
+      enum: ["CREATED", "AUTHORIZED", "CAPTURED", "FAILED", "REFUNDED"],
+      default: "CREATED",
+    },
+    method: String,
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model(
-  "WebhookEvent",
-  webhookSchema
-);
+module.exports = mongoose.model("Payment", paymentSchema);

@@ -2,9 +2,9 @@ const razorpay = require("../config/razorpay");
 const Order = require("../models/Order");
 const Payment = require("../models/Payment");
 
-const createPaymentOrder = async(userId,items) => {
-    const amountInRupees = 1000;
-    const amountInPaise = amountInRupees * 100;
+const createPaymentOrder = async (userId, items = []) => {
+    if (!Array.isArray(items)) throw new Error("Items must be an array");
+    const amountInPaise = 100000; // Fixed ₹1,000 demo amount, expressed in paise.
 
     const order = await Order.create({
         userId,
@@ -14,20 +14,26 @@ const createPaymentOrder = async(userId,items) => {
         status:"CREATED",
     });
 
-    const razorpayOrder = await razorpay.orders.create({
+    let razorpayOrder;
+    try {
+      razorpayOrder = await razorpay.orders.create({
         amount:amountInPaise,
         currency:"INR",
         receipt:order._id.toString(),
         notes:{
             internalOrderId: order._id.toString(),
         },
-    });
+      });
+    } catch (error) {
+      await Order.deleteOne({ _id: order._id });
+      throw error;
+    }
 
     order.razorpayOrderId = razorpayOrder.id;
     order.status="PENDING";
     await order.save();
 
-    await Payment.create({
+  await Payment.create({
     orderId: order._id,
     razorpayOrderId: razorpayOrder.id,
     amount: amountInPaise,
@@ -35,7 +41,7 @@ const createPaymentOrder = async(userId,items) => {
     status: "CREATED",
   });
 
-  // Step 5: Return checkout information
+  // Send only the public key to the browser. Never send the key secret.
   return {
     internalOrderId: order._id,
     razorpayOrderId: razorpayOrder.id,
